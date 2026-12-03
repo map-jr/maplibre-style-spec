@@ -195,6 +195,8 @@ export type ResolvedImageSpecification = string;
 
 export type PromoteIdSpecification = {[_: string]: string} | string;
 
+export type GeometrySeedSpecification = boolean | string;
+
 export type ExpressionInputType = string | number | boolean;
 
 export type VariableExpressionSpecification = ['var', string];

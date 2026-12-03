@@ -309,6 +309,8 @@ function typeToMarkdownLink(type: string): string {
             return '';
         case 'promoteid':
             return ` [${type}](types.md)`;
+        case 'geometryseed':
+            return ' boolean or string';
         case 'color':
         case 'projectiondefinition':
         case 'number':

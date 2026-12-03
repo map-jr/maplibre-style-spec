@@ -376,6 +376,12 @@
       "type": "promoteId",
       "doc": "A property to use as a feature id (for feature state). Either a property name, or an object of the form `{<sourceLayer>: <propertyName>}`. If specified as a string for a vector tile source, the same property is used across all its source layers."
     },
+    "geometrySeed": {
+      "type": "geometrySeed",
+      "default": false,
+      "example": true,
+      "doc": "Gives each polygon of the source a whole number of its own, the seed, which the paint properties of a `fill` or `fill-extrusion` layer read as a feature property. With `true`, the property is `$seed`. A string is the name of the property. A style uses it to draw the polygons of one feature in different colors, for example the buildings that a tile merges into one feature. Map Jr. GL gives the seed; MapLibre GL JS ignores the option, so the property has no value there."
+    },
     "volatile": {
       "type": "boolean",
       "default": false,

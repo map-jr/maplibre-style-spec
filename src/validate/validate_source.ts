@@ -10,6 +10,11 @@ import {validateRasterDEMSource} from './validate_raster_dem_source';
 const objectElementValidators = {
     promoteId: validatePromoteId
 };
+// (Only a vector source has `geometrySeed`: on another source it stays an unknown property.)
+const vectorElementValidators = {
+    ...objectElementValidators,
+    geometrySeed: validateGeometrySeed
+};
 
 export function validateSource(options) {
     const value = options.value;
@@ -34,7 +39,8 @@ export function validateSource(options) {
                 valueSpec: styleSpec[`source_${type.replace('-', '_')}`],
                 style: options.style,
                 styleSpec,
-                objectElementValidators,
+                objectElementValidators:
+                    type === 'vector' ? vectorElementValidators : objectElementValidators,
                 validateSpec
             });
             return errors;
@@ -140,4 +146,16 @@ function validatePromoteId({key, value}) {
         }
         return errors;
     }
+}
+
+function validateGeometrySeed({key, value}) {
+    const type = getType(value);
+    if (type === 'boolean' || (type === 'string' && unbundle(value) !== '')) return [];
+    return [
+        new ValidationError(
+            key,
+            value,
+            `boolean or name of a property expected, ${type === 'string' ? 'empty string' : type} found`
+        )
+    ];
 }

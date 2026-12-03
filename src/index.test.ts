@@ -78,6 +78,7 @@ function validSchema(k, v, obj, ref, version, kind) {
         'formatted',
         'resolvedImage',
         'promoteId',
+        'geometrySeed',
         'padding',
         'numberArray',
         'colorArray',
