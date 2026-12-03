@@ -1,7 +1,7 @@
 # Additions of Map Jr. GL
 
-This fork of the MapLibre style specification adds three things that styles for Map Jr. GL use. A style that has one of
-the two keys of `metadata` is still valid for MapLibre GL JS, which ignores the keys. MapLibre GL JS reports an error
+This fork of the MapLibre style specification adds four things that styles for Map Jr. GL use. A style that has one of
+the two keys of `metadata`, or `geometrySeed` on a vector source, is still valid for MapLibre GL JS, which ignores them. MapLibre GL JS reports an error
 for an `image` expression with `params` (`"Expected two arguments."`), so a style that uses `params` works in Map Jr. GL
 only.
 
@@ -10,6 +10,7 @@ only.
 | [`metadata["map-jr:images"]`](#metadatamap-jrimages) | the style | Gives the images of the style by name. |
 | [`metadata["map-jr:ssr"]`](#metadatamap-jrssr) | a layer | Changes the layer for the server renderer. |
 | [`params` of the `image` expression](#params-of-the-image-expression) | a layer property | Fills the slots of an SVG template image. |
+| [`geometrySeed`](#geometryseed) | a vector source | Gives each polygon a number of its own, which a paint property reads. |
 
 ## `metadata["map-jr:images"]`
 
@@ -124,6 +125,57 @@ third argument and reports the error `Expected two arguments.` for the expressio
       "type": "symbol",
       "source": "places",
       "layout": {"icon-image": ["image", "pin", {"params": {"color": ["get", "color"]}}]}
+    }
+  ]
+}
+```
+
+## `geometrySeed`
+
+`geometrySeed` is an option of a `vector` source. It gives each polygon of the source a whole number of its own, the
+seed, as a feature property. A style reads the seed to draw the polygons of one feature in different colors, for example
+where the tiles merge many buildings into one feature.
+
+| Value | Result |
+|---|---|
+| `true` | Each polygon has the seed as the property `$seed`. |
+| A name, such as `"tone"` | Each polygon has the seed as the property of that name. |
+| `false` or not set | The polygons have no seed. This is the default. |
+
+The seed is a whole number from 0 to 4294967295. The data-driven paint properties of a `fill` or `fill-extrusion` layer
+read it. In a filter, in a layout property and in a layer of another type, the property has no value.
+
+The validator of this fork reports an error for a value that is not a boolean or a name. On a `geojson` source it
+reports an unknown property, as MapLibre GL JS does. MapLibre GL JS accepts the option on a `vector` source and does
+not read it. With
+`["coalesce", ["get", "$seed"], ["id"], 0]`, as below, the same style draws there by the id of the feature.
+
+```json
+{
+  "version": 8,
+  "sources": {
+    "openmaptiles": {
+      "type": "vector",
+      "url": "https://tiles.openfreemap.org/planet",
+      "geometrySeed": true
+    }
+  },
+  "layers": [
+    {
+      "id": "building",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "building",
+      "paint": {
+        "fill-color": [
+          "match",
+          ["%", ["coalesce", ["get", "$seed"], ["id"], 0], 4],
+          0, "#e9dcc9",
+          1, "#d9c7ab",
+          2, "#f1e8da",
+          "#cdb895"
+        ]
+      }
     }
   ]
 }
