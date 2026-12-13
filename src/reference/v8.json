@@ -287,7 +287,8 @@
     "source_raster_dem",
     "source_geojson",
     "source_video",
-    "source_image"
+    "source_image",
+    "source_contour"
   ],
   "source_vector": {
     "type": {
@@ -392,7 +393,7 @@
       "type": "geometrySeed",
       "default": false,
       "example": true,
-      "doc": "Gives each polygon of the source a whole number of its own, the seed, which the paint properties of a `fill` or `fill-extrusion` layer read as a feature property. With `true`, the property is `$seed`. A string is the name of the property. A style uses it to draw the polygons of one feature in different colors, for example the buildings that a tile merges into one feature. Map Jr. GL gives the seed; MapLibre GL JS ignores the option, so the property has no value there."
+      "doc": "Gives each polygon, line and point of a feature a whole number of its own, the seed, as a feature property. With `true`, the property is `$seed`. A string is the name of the property. The data-driven paint properties of a `fill`, `fill-extrusion`, `line`, `circle` or `heatmap` layer, and the data-driven layout and paint properties of a `symbol` layer, read it. A style uses it to draw the parts of one feature in different colors or sizes, for example the buildings that a tile merges into one feature. Map Jr. GL gives the seed. MapLibre GL JS ignores the option, so the property has no value there."
     },
     "volatile": {
       "type": "boolean",
@@ -846,6 +847,61 @@
         "value": "number",
         "doc": "A single longitude, latitude pair."
       }
+    }
+  },
+  "source_contour": {
+    "type": {
+      "required": true,
+      "type": "enum",
+      "values": {
+        "contour": {
+          "doc": "Contour lines that Map Jr. GL computes from a `raster-dem` source."
+        }
+      },
+      "doc": "The data type of the contour source. MapLibre GL JS does not have this type and reports an error for it."
+    },
+    "source": {
+      "required": true,
+      "type": "string",
+      "doc": "The id of a `raster-dem` source of the style, whose heights the lines follow."
+    },
+    "thresholds": {
+      "type": "*",
+      "example": {"11": [200, 1000], "12": [100, 500], "14": [50, 200]},
+      "doc": "The intervals of the lines for each zoom level. Each key is a zoom level, and its value is two positive numbers in the unit of the heights: the interval between lines and the interval between major lines. An entry applies from its zoom level up to the zoom level of the next entry. Below the lowest zoom level, the source has no lines. Without `thresholds`, the source has no lines, and Map Jr. GL warns once."
+    },
+    "multiplier": {
+      "type": "number",
+      "default": 1,
+      "minimum": 0,
+      "doc": "The number by which each height is multiplied. `3.28084` gives the heights in feet."
+    },
+    "overzoom": {
+      "type": "number",
+      "default": 1,
+      "minimum": 0,
+      "doc": "How many zoom levels the elevation tiles are below the contour tiles. `2` gives smoother, less exact lines from fewer requests."
+    },
+    "maxzoom": {
+      "type": "number",
+      "default": 15,
+      "minimum": 0,
+      "doc": "The most detailed zoom level of the contour tiles."
+    },
+    "contourLayer": {
+      "type": "string",
+      "default": "contours",
+      "doc": "The name of the layer of the contour tiles, which the `source-layer` of a layer names."
+    },
+    "elevationKey": {
+      "type": "string",
+      "default": "ele",
+      "doc": "The name of the feature property that has the height of a line."
+    },
+    "levelKey": {
+      "type": "string",
+      "default": "level",
+      "doc": "The name of the feature property that is `1` for a major line and `0` for another line."
     }
   },
   "layer": {
@@ -4618,7 +4674,7 @@
                 "params": {
                   "type": "object",
                   "example": {"color": ["get", "color"]},
-                  "doc": "Values for the slots of an SVG template image, by slot name. Each value is an expression. Map Jr. GL fills the slots; MapLibre GL JS resolves the image by its name and ignores `params`."
+                  "doc": "Values for the slots of an SVG template image, by slot name. Each value is an expression. Map Jr. GL fills the slots. MapLibre GL JS accepts no third argument and reports the error `Expected two arguments.` for the expression."
                 }
               }
             }
@@ -6805,6 +6861,57 @@
           "ios": "https://github.com/maplibre/maplibre-native/issues/4414"
         }
       }
+    },
+    "space-color": {
+      "type": "color",
+      "property-type": "data-constant",
+      "default": "rgba(0, 0, 0, 0)",
+      "expression": {
+        "interpolated": true,
+        "parameters": [
+          "zoom"
+        ]
+      },
+      "transition": false,
+      "doc": "The color of the space around the globe, and in Mercator above the horizon. The default leaves the space transparent, so the CSS `background` of the container shows. Map Jr. GL reads it on the globe and in Mercator. MapLibre GL JS does not have this property and reports it as unknown.",
+      "sdk-support": {
+        "basic functionality": {}
+      }
+    },
+    "star-intensity": {
+      "type": "number",
+      "property-type": "data-constant",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 1,
+      "expression": {
+        "interpolated": true,
+        "parameters": [
+          "zoom"
+        ]
+      },
+      "transition": false,
+      "doc": "The brightness of the stars around the globe, and in Mercator above the horizon. At `0` there are no stars. A lower value shows fewer stars, because the faint ones fade out first. Map Jr. GL reads it on the globe and in Mercator. MapLibre GL JS does not have this property and reports it as unknown.",
+      "sdk-support": {
+        "basic functionality": {}
+      }
+    },
+    "milky-way-intensity": {
+      "type": "number",
+      "property-type": "data-constant",
+      "minimum": 0,
+      "maximum": 1,
+      "expression": {
+        "interpolated": true,
+        "parameters": [
+          "zoom"
+        ]
+      },
+      "transition": false,
+      "doc": "The brightness of the Milky Way around the globe, and in Mercator above the horizon. When it is not set, the brightness is half of `star-intensity`. At `0` there is no Milky Way. Map Jr. GL reads it on the globe and in Mercator. MapLibre GL JS does not have this property and reports it as unknown.",
+      "sdk-support": {
+        "basic functionality": {}
+      }
     }
   },
   "terrain": {
@@ -6837,7 +6944,7 @@
   "projection": {
     "type": {
       "type": "projectionDefinition",
-      "doc": "The projection definition type. Can be specified as a string, a transition state, or an expression.",
+      "doc": "The projection definition type. Can be specified as a string, a transition state, or an expression. Map Jr. GL also reads the names `equal-earth`, `equirectangular`, `albers` and `lambert-conformal-conic`, which draw the Mercator tiles in that projection and turn into Mercator between zoom 4 and 8. MapLibre GL JS draws Mercator for these names.",
       "default": "mercator",
       "property-type": "data-constant",
       "transition": false,
@@ -6847,6 +6954,18 @@
           "zoom"
         ]
       }
+    },
+    "center": {
+      "type": "array",
+      "value": "number",
+      "length": 2,
+      "doc": "The longitude and the latitude of the origin of an `albers` or `lambert-conformal-conic` projection, in degrees. The longitude is the central meridian. The default is `[-96, 37.5]` for `albers` and `[0, 30]` for `lambert-conformal-conic`. Map Jr. GL reads it. MapLibre GL JS does not have this property."
+    },
+    "parallels": {
+      "type": "array",
+      "value": "number",
+      "length": 2,
+      "doc": "The two standard parallels of an `albers` or `lambert-conformal-conic` projection, in degrees, where the scale is true. Two equal values give a cone with one standard parallel. The default is `[29.5, 45.5]` for `albers` and `[30, 30]` for `lambert-conformal-conic`. Map Jr. GL reads it. MapLibre GL JS does not have this property."
     }
   },
   "paint": [
@@ -8040,6 +8159,23 @@
         ]
       },
       "property-type": "cross-faded-data-driven"
+    },
+    "line-dash-offset": {
+      "type": "number",
+      "default": 0,
+      "transition": true,
+      "units": "line widths",
+      "doc": "Moves the dashes of `line-dasharray`, and the image of `line-pattern`, along the line, in the unit of `line-dasharray`. A value that grows moves the dashes toward the end of the line, in the order of its coordinates. In SVG and in the canvas 2D API, a positive dash offset moves the dashes the other way. Map Jr. GL reads it. MapLibre GL JS does not have this property and reports it as unknown.",
+      "sdk-support": {
+        "basic functionality": {}
+      },
+      "expression": {
+        "interpolated": true,
+        "parameters": [
+          "zoom"
+        ]
+      },
+      "property-type": "data-constant"
     },
     "line-pattern": {
       "type": "resolvedImage",

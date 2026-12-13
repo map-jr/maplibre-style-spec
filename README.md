@@ -1,3 +1,28 @@
+# The style specification of Map Jr. GL
+
+This is a fork of the [MapLibre style specification](https://github.com/maplibre/maplibre-style-spec), kept by
+[Map Jr. GL](https://github.com/map-jr/map-jr-gl). It adds what styles for Map Jr. GL read beyond the specification of
+MapLibre, so that the reference, the types and the validator of this fork describe those styles. The branch with the
+additions is `map-jr-main`. It merges the `main` branch of MapLibre from time to time, and the text below this section
+is the README of MapLibre, unchanged.
+
+The fork adds these parts to the specification. [Additions of Map Jr. GL](docs/map-jr.md) describes each of them.
+
+- [`metadata["map-jr:images"]`](docs/map-jr.md#metadatamap-jrimages) of the style gives images by name.
+- [`metadata["map-jr:ssr"]`](docs/map-jr.md#metadatamap-jrssr) of a layer or of the style changes the server render.
+- [`params` of the `image` expression](docs/map-jr.md#params-of-the-image-expression) fills the slots of an SVG template image.
+- [`geometrySeed`](docs/map-jr.md#geometryseed) of a `vector` source gives each polygon, line and point a number of its own.
+- The [`contour` source](docs/map-jr.md#contour-source) makes contour lines from a `raster-dem` source.
+- [`line-dash-offset`](docs/map-jr.md#line-dash-offset) of a `line` layer moves the dashes along the line.
+- [`space-color`, `star-intensity` and `milky-way-intensity`](docs/map-jr.md#space-color-star-intensity-and-milky-way-intensity) of `sky` draw space, the stars and the Milky Way.
+- [Four more projections](docs/map-jr.md#projections) (`equal-earth`, `equirectangular`, `albers` and `lambert-conformal-conic`), with the fields `center` and `parallels`.
+
+A style that uses only the keys of `metadata` or `geometrySeed` stays valid for MapLibre GL JS, which ignores them. A
+style with one of the other additions works in Map Jr. GL only. The version of the package is the version of MapLibre
+that it is based on, with the suffix `-map-jr.N`.
+
+---
+
 <p align="center">
   <img src="https://github.com/user-attachments/assets/7ff2cda8-f564-4e70-a971-d34152f969f0#gh-light-mode-only" alt="MapLibre Logo" width="200">
   <img src="https://github.com/user-attachments/assets/cee8376b-9812-40ff-91c6-2d53f9581b83#gh-dark-mode-only" alt="MapLibre Logo" width="200">
