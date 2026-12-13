@@ -5,6 +5,8 @@ import {
     CompoundExpression,
     isFeatureConstant,
     isGlobalPropertyConstant,
+    cameraExpressions,
+    cameraExpressionsError,
     isStateConstant,
     isExpressionConstant
 } from './compound_expression';
@@ -22,6 +24,7 @@ import {ProjectionDefinition} from './types/projection_definition';
 import {GlobalState} from './definitions/global_state';
 import {RuntimeError} from './runtime_error';
 import {success, error} from '../util/result';
+import {getOwn} from '../util/get_own';
 import {
     supportsPropertyExpression,
     supportsZoomExpression,
@@ -99,6 +102,15 @@ export type FeatureState = {[_: string]: any};
 
 export type GlobalProperties = Readonly<{
     zoom: number;
+    /** The pitch of the camera in degrees, supplied while symbols are placed. */
+    pitch?: number;
+    /** The bearing of the camera in degrees, supplied while symbols are placed. */
+    bearing?: number;
+    /**
+     * The distance from the camera to the symbol being placed, relative to the distance from the camera to the center
+     * of the map, supplied while symbols are placed.
+     */
+    distanceFromCamera?: number;
     heatmapDensity?: number;
     elevation?: number;
     lineProgress?: number;
@@ -243,7 +255,7 @@ export function isExpression(expression: unknown) {
         Array.isArray(expression) &&
         expression.length > 0 &&
         typeof expression[0] === 'string' &&
-        expression[0] in expressions
+        getOwn(expressions, expression[0]) !== undefined
     );
 }
 
@@ -517,6 +529,10 @@ export function createPropertyExpression(
     const isZoomConstant = isGlobalPropertyConstant(parsed, ['zoom']);
     if (!isZoomConstant && !supportsZoomExpression(propertySpec)) {
         return error([new ExpressionParsingError('', 'zoom expressions not supported')]);
+    }
+
+    if (!isGlobalPropertyConstant(parsed, cameraExpressions)) {
+        return error([new ExpressionParsingError('', cameraExpressionsError)]);
     }
 
     const zoomCurve = findZoomCurve(parsed);
@@ -839,10 +855,22 @@ function addGlobalState(
     globals: GlobalProperties,
     globalState: Record<string, any>
 ): GlobalProperties {
-    const {zoom, heatmapDensity, elevation, lineProgress, isSupportedScript, accumulated} =
-        globals ?? {};
+    const {
+        zoom,
+        pitch,
+        bearing,
+        distanceFromCamera,
+        heatmapDensity,
+        elevation,
+        lineProgress,
+        isSupportedScript,
+        accumulated
+    } = globals ?? {};
     return {
         zoom,
+        pitch,
+        bearing,
+        distanceFromCamera,
         heatmapDensity,
         elevation,
         lineProgress,

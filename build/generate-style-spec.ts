@@ -325,6 +325,10 @@ export type ExpressionSpecification =
     | ['tan', number | ExpressionSpecification] // number
     // Zoom
     | ['zoom'] // number
+    // Camera
+    | ['pitch'] // number
+    | ['bearing'] // number
+    | ['distance-from-camera'] // number
     // Heatmap
     | ['heatmap-density'] // number
     // Elevation
