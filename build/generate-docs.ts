@@ -162,7 +162,8 @@ function jsonObjectToType(val: JsonObject): string {
         case 'string':
         case 'number':
         case 'color':
-            // basic types -> no conversion needed
+        case 'object':
+            // basic types -> no conversion needed ('object': the `params` of the `image` expression of Map Jr. GL)
             return val.type;
         case 'array':
             return `${val.type}<${parameterTypeToType(val.value)}>`;
@@ -616,6 +617,20 @@ function createSourcesContent() {
                 'basic functionality': {
                     js: '0.10.0'
                 }
+            }
+        },
+        contour: {
+            doc: 'A contour source, an addition of Map Jr. GL (see [Additions of Map Jr. GL](map-jr.md#contour-source)). It makes vector tiles with contour lines from the `raster-dem` source that `source` names. Each line has the height as the property `ele` and the property `level`, which is `1` for a major line. A `line` layer draws the lines, and a `symbol` layer can label them. MapLibre GL JS does not have this source type.',
+            example: {
+                contours: {
+                    type: 'contour',
+                    source: 'terrain',
+                    multiplier: 3.28084,
+                    thresholds: {11: [200, 1000], 12: [100, 500], 14: [50, 200]}
+                }
+            },
+            'sdk-support': {
+                'basic functionality': {}
             }
         }
     };

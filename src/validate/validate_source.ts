@@ -137,6 +137,9 @@ export function validateSource(options) {
                 styleSpec
             });
 
+        case 'contour':
+            return validateContourSource({key, value, style, styleSpec, validateSpec});
+
         case 'canvas':
             return [
                 new ValidationError(
@@ -183,4 +186,67 @@ function validateGeometrySeed({key, value}) {
             `boolean or name of a property expected, ${type === 'string' ? 'empty string' : type} found`
         )
     ];
+}
+
+// (A `contour` source is an addition of Map Jr. GL: see docs/map-jr.md.)
+function validateContourSource({key, value, style, styleSpec, validateSpec}) {
+    const errors = validateObject({
+        key,
+        value,
+        valueSpec: styleSpec.source_contour,
+        style,
+        styleSpec,
+        validateSpec,
+        objectElementValidators: {thresholds: validateContourThresholds}
+    });
+    const dem = unbundle(value.source);
+    if (typeof dem === 'string' && style?.sources) {
+        const source = style.sources[dem];
+        if (!source) {
+            errors.push(
+                new ValidationError(`${key}.source`, value.source, `source "${dem}" not found`)
+            );
+        } else if (unbundle(source.type) !== 'raster-dem') {
+            errors.push(
+                new ValidationError(
+                    `${key}.source`,
+                    value.source,
+                    `source "${dem}" must be a raster-dem source, ${unbundle(source.type)} found`
+                )
+            );
+        }
+    }
+    return errors;
+}
+
+function validateContourThresholds({key, value}) {
+    const type = getType(value);
+    if (type !== 'object')
+        return [new ValidationError(key, value, `object expected, ${type} found`)];
+    const errors = [];
+    for (const zoom in value) {
+        const intervals = value[zoom];
+        if (zoom.trim() === '' || !Number.isFinite(Number(zoom)) || Number(zoom) < 0) {
+            errors.push(
+                new ValidationError(
+                    `${key}.${zoom}`,
+                    intervals,
+                    'the key must be a zoom level of 0 or more'
+                )
+            );
+        } else if (
+            getType(intervals) !== 'array' ||
+            intervals.length !== 2 ||
+            !intervals.every((n) => typeof n === 'number' && n > 0)
+        ) {
+            errors.push(
+                new ValidationError(
+                    `${key}.${zoom}`,
+                    intervals,
+                    'two positive numbers expected: the interval between lines and between major lines'
+                )
+            );
+        }
+    }
+    return errors;
 }
