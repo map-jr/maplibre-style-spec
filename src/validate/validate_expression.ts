@@ -6,6 +6,8 @@ import {deepUnbundle} from '../util/unbundle_jsonlint';
 import {
     isFeatureConstant,
     isGlobalPropertyConstant,
+    cameraExpressions,
+    cameraExpressionsError,
     isStateConstant
 } from '../expression/compound_expression';
 
@@ -61,6 +63,11 @@ export function validateExpression(options: any): Array<ValidationError> {
                 '"feature-state" data expressions are not supported with filters.'
             )
         ];
+    }
+
+    const isSymbolFilter = options.expressionContext === 'filter' && options.layerType === 'symbol';
+    if (!isSymbolFilter && !isGlobalPropertyConstant(expressionObj, cameraExpressions)) {
+        return [new ValidationError(options.key, options.value, cameraExpressionsError)];
     }
 
     if (options.expressionContext && options.expressionContext.indexOf('cluster') === 0) {

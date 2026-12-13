@@ -87,6 +87,9 @@ type ExpressionType =
     | 'constant';
 type ExpressionParameters = Array<
     | 'zoom'
+    | 'pitch'
+    | 'bearing'
+    | 'distance-from-camera'
     | 'feature'
     | 'feature-state'
     | 'heatmap-density'

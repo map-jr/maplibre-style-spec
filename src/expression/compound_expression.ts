@@ -45,6 +45,15 @@ type Definition =
           overloads: Array<[Signature, Evaluate]>;
       };
 
+/**
+ * The expressions that read the camera, which only symbol placement can supply: they are supported only in the
+ * filters of symbol layers.
+ */
+const cameraExpressions = ['pitch', 'bearing', 'distance-from-camera'];
+
+const cameraExpressionsError =
+    '"pitch", "bearing" and "distance-from-camera" expressions are only supported in symbol layer filters.';
+
 export class CompoundExpression implements Expression {
     name: string;
     type: Type;
@@ -278,6 +287,9 @@ CompoundExpression.register(expressions, {
     'geometry-type': [StringType, [], (ctx) => ctx.geometryType()],
     id: [ValueType, [], (ctx) => ctx.id()],
     zoom: [NumberType, [], (ctx) => ctx.globals.zoom],
+    pitch: [NumberType, [], (ctx) => ctx.globals.pitch || 0],
+    bearing: [NumberType, [], (ctx) => ctx.globals.bearing || 0],
+    'distance-from-camera': [NumberType, [], (ctx) => ctx.globals.distanceFromCamera ?? 1],
     'heatmap-density': [NumberType, [], (ctx) => ctx.globals.heatmapDensity || 0],
     elevation: [NumberType, [], (ctx) => ctx.globals.elevation || 0],
     'line-progress': [NumberType, [], (ctx) => ctx.globals.lineProgress || 0],
@@ -598,6 +610,7 @@ function isExpressionConstant(expression: Expression) {
         isFeatureConstant(expression) &&
         isGlobalPropertyConstant(expression, [
             'zoom',
+            ...cameraExpressions,
             'heatmap-density',
             'elevation',
             'line-progress',
@@ -666,4 +679,11 @@ function isGlobalPropertyConstant(e: Expression, properties: Array<string>) {
     return result;
 }
 
-export {isFeatureConstant, isGlobalPropertyConstant, isStateConstant, isExpressionConstant};
+export {
+    isFeatureConstant,
+    isGlobalPropertyConstant,
+    isStateConstant,
+    isExpressionConstant,
+    cameraExpressions,
+    cameraExpressionsError
+};

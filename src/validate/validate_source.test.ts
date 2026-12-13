@@ -3,6 +3,20 @@ import v8 from '../reference/v8.json' with {type: 'json'};
 import {validateSource} from './validate_source';
 import {describe, test, expect} from 'vitest';
 
+describe('Validate source', () => {
+    test.each([
+        [null, 'null'],
+        [1, 'number'],
+        ['a', 'string'],
+        [[], 'array']
+    ])('Should return an error if the source is %j', (value, type) => {
+        const errors = validateSource({key: 'source', value, style: {}});
+        expect(errors).toEqual([
+            {message: `source: object expected, ${type} found`, severity: 'error'}
+        ]);
+    });
+});
+
 const errorsOf = (source: unknown) =>
     validateSource({key: 'sources.tiles', value: source, styleSpec: v8, style: {} as any, validateSpec: validate});
 const vector = (geometrySeed: unknown) => ({
